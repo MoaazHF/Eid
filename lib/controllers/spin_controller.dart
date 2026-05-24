@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../models/prize.dart';
+import '../services/email_service.dart';
 
 enum SpinState { idle, spinning, done }
 
@@ -32,7 +34,26 @@ class SpinController extends GetxController {
 
   Future<void> init() async {
     try {
-      hasAlreadyPlayed.value = false;
+      final prefs = await SharedPreferences.getInstance();
+      final played = prefs.getBool(kPrefHasPlayed) ?? false;
+      hasAlreadyPlayed.value = played;
+
+      final savedEmail = prefs.getString(kPrefUserEmail);
+      if (savedEmail != null && savedEmail.isNotEmpty) {
+        userEmail.value = savedEmail;
+      }
+
+      final isPending = prefs.getBool(kPrefIsPending) ?? false;
+      if (isPending) {
+        final savedPrize = prefs.getInt(kPrefSavedPrize) ?? 0;
+        final safeIndex = savedPrize.clamp(0, kPrizes.length - 1).toInt();
+        selectedPrizeIdx.value = safeIndex;
+        Future<void>.microtask(() async {
+          if (Get.currentRoute != '/result') {
+            await Get.offNamed('/result');
+          }
+        });
+      }
     } catch (_) {}
   }
 
@@ -60,6 +81,14 @@ class SpinController extends GetxController {
       }
 
       final targetIndex = pickWeightedPrize();
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(kPrefSavedPrize, targetIndex);
+      await prefs.setBool(kPrefIsPending, true);
+      if (userEmail.value.isNotEmpty) {
+        await prefs.setString(kPrefUserEmail, userEmail.value);
+      }
+
       selectedPrizeIdx.value = targetIndex;
       spinState.value = SpinState.spinning;
       attemptsLeft.value--;
@@ -94,10 +123,32 @@ class SpinController extends GetxController {
       }
       _emailFinalized = true;
       isSendingEmail.value = true;
+      final success = await EmailService.send(
+        userName: userName.value,
+        userEmail: userEmail.value,
+        prize: selectedPrize,
+      );
 
-      isEmailSent.value = true;
+      if (success) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(kPrefHasPlayed, true);
+        await prefs.setBool(kPrefIsPending, false);
+        isEmailSent.value = true;
+      } else {
+        isEmailSent.value = false;
+        Get.snackbar(
+          'تنبيه',
+          'تعذر إرسال الإيميل، لكن جائزتك محفوظة ✅',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } catch (_) {
       isEmailSent.value = false;
+      Get.snackbar(
+        'تنبيه',
+        'تعذر إرسال الإيميل، لكن جائزتك محفوظة ✅',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } finally {
       isSendingEmail.value = false;
     }
