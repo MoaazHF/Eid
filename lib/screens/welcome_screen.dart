@@ -48,43 +48,45 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Future<void> _showAlreadyPlayedDialog() async {
-    if (_dialogShown || !mounted) {
-      return;
-    }
-    _dialogShown = true;
+    try {
+      if (_dialogShown || !mounted) {
+        return;
+      }
+      _dialogShown = true;
 
-    await Get.dialog<void>(
-      PopScope(
-        canPop: false,
-        child: AlertDialog(
-          backgroundColor: kCardWhite,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusCard),
-          ),
-          content: Text(
-            'لقد استخدمت عيديتك بالفعل 🎁\nعيد مبارك وكل عام وأنتم بخير!',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.tajawal(
-              fontSize: 18,
-              color: kTextDark,
-              fontWeight: FontWeight.w600,
+      await Get.dialog<void>(
+        PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: kCardWhite,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(kRadiusCard),
             ),
-          ),
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              child: RobinButton(
-                text: 'حسناً',
-                onPressed: () {
-                  SystemNavigator.pop();
-                },
+            content: Text(
+              'لقد استخدمت عيديتك بالفعل 🎁\nعيد مبارك وكل عام وأنتم بخير!',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.tajawal(
+                fontSize: 18,
+                color: kTextDark,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                child: RobinButton(
+                  text: 'حسناً',
+                  onPressed: () {
+                    SystemNavigator.pop();
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      barrierDismissible: false,
-    );
+        barrierDismissible: false,
+      );
+    } catch (_) {}
   }
 
   InputDecoration _fieldDecoration(String hint) {

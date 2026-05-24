@@ -29,62 +29,66 @@ class _SpinScreenState extends State<SpinScreen> {
   }
 
   Future<bool> _onWillPop() async {
-    final state = _controller.spinState.value;
-    if (state == SpinState.spinning) {
-      return false;
-    }
-
-    if (state == SpinState.done && _controller.attemptsLeft.value > 0) {
-      final shouldExit = await Get.dialog<bool>(
-            AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(kRadiusCard),
-              ),
-              title: Text(
-                'تأكيد الخروج',
-                style: GoogleFonts.tajawal(
-                  fontWeight: FontWeight.w700,
-                  color: kTextDark,
-                ),
-              ),
-              content: Text(
-                'لسه عندك محاولات متبقية. هل تريد الرجوع؟',
-                style: GoogleFonts.tajawal(
-                  color: kTextGrey,
-                  fontSize: 16,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Get.back(result: false),
-                  child: Text(
-                    'إلغاء',
-                    style: GoogleFonts.tajawal(color: kTextGrey),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => Get.back(result: true),
-                  child: Text(
-                    'رجوع',
-                    style: GoogleFonts.tajawal(
-                      color: kPrimaryOrange,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ) ??
-          false;
-
-      if (shouldExit) {
-        _controller.resetForNewSpin();
+    try {
+      final state = _controller.spinState.value;
+      if (state == SpinState.spinning) {
+        return false;
       }
 
-      return shouldExit;
-    }
+      if (state == SpinState.done && _controller.attemptsLeft.value > 0) {
+        final shouldExit = await Get.dialog<bool>(
+              AlertDialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(kRadiusCard),
+                ),
+                title: Text(
+                  'تأكيد الخروج',
+                  style: GoogleFonts.tajawal(
+                    fontWeight: FontWeight.w700,
+                    color: kTextDark,
+                  ),
+                ),
+                content: Text(
+                  'لسه عندك محاولات متبقية. هل تريد الرجوع؟',
+                  style: GoogleFonts.tajawal(
+                    color: kTextGrey,
+                    fontSize: 16,
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Get.back(result: false),
+                    child: Text(
+                      'إلغاء',
+                      style: GoogleFonts.tajawal(color: kTextGrey),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Get.back(result: true),
+                    child: Text(
+                      'رجوع',
+                      style: GoogleFonts.tajawal(
+                        color: kPrimaryOrange,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ) ??
+            false;
 
-    return true;
+        if (shouldExit) {
+          _controller.resetForNewSpin();
+        }
+
+        return shouldExit;
+      }
+
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -102,8 +106,8 @@ class _SpinScreenState extends State<SpinScreen> {
               return;
             }
             final allow = await _onWillPop();
-            if (allow && mounted) {
-              Navigator.of(context).pop();
+            if (allow) {
+              Get.back<void>();
             }
           },
           child: Scaffold(
@@ -122,8 +126,8 @@ class _SpinScreenState extends State<SpinScreen> {
                     ? null
                     : () async {
                         final allow = await _onWillPop();
-                        if (allow && mounted) {
-                          Navigator.of(context).pop();
+                        if (allow) {
+                          Get.back<void>();
                         }
                       },
                 icon: const Icon(Icons.arrow_back),
