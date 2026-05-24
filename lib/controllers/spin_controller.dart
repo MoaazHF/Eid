@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:get/get.dart';
 
 import '../constants/app_constants.dart';
@@ -18,6 +19,8 @@ class SpinController extends GetxController {
   final isEmailSent = false.obs;
 
   bool _emailFinalized = false;
+  final AudioPlayer _spinningPlayer = AudioPlayer();
+  final AudioPlayer _resultPlayer = AudioPlayer();
 
   Prize get selectedPrize => kPrizes[selectedPrizeIdx.value];
 
@@ -60,12 +63,15 @@ class SpinController extends GetxController {
       selectedPrizeIdx.value = targetIndex;
       spinState.value = SpinState.spinning;
       attemptsLeft.value--;
+      await _playSpinningSound();
     } catch (_) {}
   }
 
   Future<void> onAnimationEnd() async {
     try {
       spinState.value = SpinState.done;
+      await _stopSpinningSound();
+      await _playResultSound();
       if (attemptsLeft.value == 0) {
         await Future<void>.delayed(const Duration(milliseconds: 1500));
         if (Get.currentRoute != '/result') {
@@ -99,5 +105,34 @@ class SpinController extends GetxController {
 
   void resetForNewSpin() {
     spinState.value = SpinState.idle;
+  }
+
+  Future<void> _playSpinningSound() async {
+    try {
+      await _spinningPlayer.stop();
+      await _spinningPlayer.setReleaseMode(ReleaseMode.loop);
+      await _spinningPlayer.play(AssetSource('sounds/spinning.mp3'));
+    } catch (_) {}
+  }
+
+  Future<void> _stopSpinningSound() async {
+    try {
+      await _spinningPlayer.stop();
+    } catch (_) {}
+  }
+
+  Future<void> _playResultSound() async {
+    try {
+      await _resultPlayer.stop();
+      await _resultPlayer.setReleaseMode(ReleaseMode.release);
+      await _resultPlayer.play(AssetSource('sounds/result.mp3'));
+    } catch (_) {}
+  }
+
+  @override
+  void onClose() {
+    _spinningPlayer.dispose();
+    _resultPlayer.dispose();
+    super.onClose();
   }
 }
