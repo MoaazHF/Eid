@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../constants/app_constants.dart';
@@ -30,9 +31,12 @@ class EmailService {
           },
         }),
       );
+      debugPrint('EMAIL STATUS: ${response.statusCode}');
+      debugPrint('EMAIL BODY: ${response.body}');
 
       return response.statusCode == 200;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('EMAIL ERROR: $e');
       return false;
     }
   }

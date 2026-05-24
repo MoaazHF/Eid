@@ -1,6 +1,6 @@
-const kEmailJsServiceId = 'YOUR_SERVICE_ID';
-const kEmailJsTemplateId = 'YOUR_TEMPLATE_ID';
-const kEmailJsPublicKey = 'YOUR_PUBLIC_KEY';
+const kEmailJsServiceId = 'service_f6tqbgd';
+const kEmailJsTemplateId = 'template_ezt58m6';
+const kEmailJsPublicKey = 'AJaPXZ_6hMxHUV2lH';
 
 const kPrefHasPlayed = 'has_played';
 const kPrefSavedPrize = 'saved_prize_index';

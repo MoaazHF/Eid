@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,11 +49,15 @@ class SpinController extends GetxController {
         final savedPrize = prefs.getInt(kPrefSavedPrize) ?? 0;
         final safeIndex = savedPrize.clamp(0, kPrizes.length - 1).toInt();
         selectedPrizeIdx.value = safeIndex;
-        Future<void>.microtask(() async {
-          if (Get.currentRoute != '/result') {
-            await Get.offNamed('/result');
-          }
-        });
+        if (userEmail.value.isNotEmpty) {
+          Future<void>.microtask(() async {
+            if (Get.currentRoute != '/result') {
+              await Get.offNamed('/result');
+            }
+          });
+        } else {
+          await prefs.setBool(kPrefIsPending, false);
+        }
       }
     } catch (_) {}
   }
@@ -123,6 +128,21 @@ class SpinController extends GetxController {
       }
       _emailFinalized = true;
       isSendingEmail.value = true;
+      final prefs = await SharedPreferences.getInstance();
+      final persistedEmail = prefs.getString(kPrefUserEmail) ?? '';
+      if (userEmail.value.isEmpty && persistedEmail.isNotEmpty) {
+        userEmail.value = persistedEmail;
+      }
+      if (userEmail.value.isEmpty || !userEmail.value.contains('@')) {
+        isEmailSent.value = false;
+        Get.snackbar(
+          'تنبيه',
+          'الإيميل غير متاح على الجهاز الحالي. أعد الدخول من شاشة البداية.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
+      debugPrint('SEND EMAIL TO: ${userEmail.value}');
       final success = await EmailService.send(
         userName: userName.value,
         userEmail: userEmail.value,
@@ -130,7 +150,6 @@ class SpinController extends GetxController {
       );
 
       if (success) {
-        final prefs = await SharedPreferences.getInstance();
         await prefs.setBool(kPrefHasPlayed, true);
         await prefs.setBool(kPrefIsPending, false);
         isEmailSent.value = true;
